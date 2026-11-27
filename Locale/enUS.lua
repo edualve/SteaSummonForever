@@ -258,3 +258,9 @@ L["a sentence whispered back when someone asks for an invite or summon while you
 L["You are now AFK: auto invites are paused and asks get an AFK reply"] = true
 L["You are no longer AFK"] = true
 L["Toggle AFK: pauses auto invites and replies to asks"] = true
+L["Send the raid notification when summoning"] = true
+L["Whisper the person being summoned"] = true
+L["Post the portal click request in say"] = true
+L["Post the raid summon instructions periodically"] = true
+L["Post clicker requests periodically"] = true
+L["Post the portal click nag"] = true

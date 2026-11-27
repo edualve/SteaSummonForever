@@ -202,6 +202,14 @@ local chat = {
       type = "description",
       name = L["msgopdesc"]
     },
+    raidOn = {
+      order = 9.9,
+      type = "toggle",
+      width = "full",
+      name = L["Send the raid notification when summoning"],
+      set = function(_, val) SteaSummonSave.msgOn.raidchat = val end,
+      get = function() return addonData.settings:msgEnabled("raidchat") end,
+    },
     raid = {
       order = 10,
       name = L["Summon raid notification text"],
@@ -214,6 +222,14 @@ local chat = {
       get = function()
         return SteaSummonSave.raidchat
       end
+    },
+    whisperOn = {
+      order = 10.9,
+      type = "toggle",
+      width = "full",
+      name = L["Whisper the person being summoned"],
+      set = function(_, val) SteaSummonSave.msgOn.whisperchat = val end,
+      get = function() return addonData.settings:msgEnabled("whisperchat") end,
     },
     whisper = {
       order = 11,
@@ -270,6 +286,14 @@ local chat = {
         return SteaSummonSave.adCooldown
       end,
     },
+    raidinfoOn = {
+      order = 12.9,
+      type = "toggle",
+      width = "full",
+      name = L["Post the raid summon instructions periodically"],
+      set = function(_, val) SteaSummonSave.msgOn.raidinfo = val end,
+      get = function() return addonData.settings:msgEnabled("raidinfo") end,
+    },
     raidinfo = {
       order = 13,
       name = L["Raid summon instructions"],
@@ -294,10 +318,21 @@ local chat = {
       width = "double",
       set = function(_, val)
         SteaSummonSave.raidinfotimer = val
+        if addonData.gossip.inRaid then
+          addonData.gossip:scheduleRaidInfo() -- apply the new period now
+        end
       end,
       get = function()
         return SteaSummonSave.raidinfotimer
       end,
+    },
+    clickersnagOn = {
+      order = 14.9,
+      type = "toggle",
+      width = "full",
+      name = L["Post clicker requests periodically"],
+      set = function(_, val) SteaSummonSave.msgOn.clickersnag = val end,
+      get = function() return addonData.settings:msgEnabled("clickersnag") end,
     },
     clickersnag = {
       order = 15,
@@ -323,10 +358,21 @@ local chat = {
       width = "double",
       set = function(_, val)
         SteaSummonSave.clickersnagtimer = val
+        if addonData.gossip.inRaid then
+          addonData.gossip:scheduleClickerNag() -- apply the new period now
+        end
       end,
       get = function()
         return SteaSummonSave.clickersnagtimer
       end,
+    },
+    clicknagOn = {
+      order = 16.9,
+      type = "toggle",
+      width = "full",
+      name = L["Post the portal click nag"],
+      set = function(_, val) SteaSummonSave.msgOn.clicknag = val end,
+      get = function() return addonData.settings:msgEnabled("clicknag") end,
     },
     clicknag = {
       order = 17,
@@ -340,6 +386,14 @@ local chat = {
       get = function()
         return SteaSummonSave.clicknag
       end
+    },
+    sayOn = {
+      order = 11.9,
+      type = "toggle",
+      width = "full",
+      name = L["Post the portal click request in say"],
+      set = function(_, val) SteaSummonSave.msgOn.saychat = val end,
+      get = function() return addonData.settings:msgEnabled("saychat") end,
     },
     say = {
       order = 12,

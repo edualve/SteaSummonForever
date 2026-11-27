@@ -178,12 +178,8 @@ local gossip = {
       self.netlistTimer = C_Timer.NewTimer(DEFAULT_NETLIST_TIME, self.netListTimeout)
       -- make ourselves leader temporarily so we can replay messages to the leader when network established
       table.insert(self.netList, 1, self.me)
-      if SteaSummonSave.raidinfotimer then
-        self.raidInfoTimer = addonData.monitor:create(SteaSummonSave.raidinfotimer * 60, self.raidInfo, false)
-      end
-      if SteaSummonSave.clickersnagtimer then
-        self.clickersNagTimer = addonData.monitor:create(SteaSummonSave.clickersnagtimer * 60, self.clickerNag, false)
-      end
+      self:scheduleRaidInfo()
+      self:scheduleClickerNag()
       self:SteaSummonVersion()
     end
   end,
@@ -192,6 +188,30 @@ local gossip = {
   summonQuorum = function(self)
     return ((self.adjLocks and self.adjLocks + self.adjClicks > 2) or
           (self.locksCount and self.atDestCount - self.locksCount > 2))
+  end,
+
+  ---------------------------------
+  -- (re)schedule the periodic raid messages, always cancelling any
+  -- previous timer first: these chains reschedule themselves forever,
+  -- so without the cancel every group rejoin stacked another chain and
+  -- the messages fired far more often than the configured period
+  scheduleRaidInfo = function(self)
+    if self.raidInfoTimer and not self.raidInfoTimer:IsCancelled() then
+      self.raidInfoTimer:Cancel()
+    end
+    if SteaSummonSave.raidinfotimer and SteaSummonSave.raidinfotimer > 0 then
+      self.raidInfoTimer = addonData.monitor:create(SteaSummonSave.raidinfotimer * 60, self.raidInfo, false)
+    end
+  end,
+
+  ---------------------------------
+  scheduleClickerNag = function(self)
+    if self.clickersNagTimer and not self.clickersNagTimer:IsCancelled() then
+      self.clickersNagTimer:Cancel()
+    end
+    if SteaSummonSave.clickersnagtimer and SteaSummonSave.clickersnagtimer > 0 then
+      self.clickersNagTimer = addonData.monitor:create(SteaSummonSave.clickersnagtimer * 60, self.clickerNag, false)
+    end
   end,
 
   ---------------------------------
@@ -204,9 +224,7 @@ local gossip = {
       self:chatThis("raidinfo")
     end
 
-    if SteaSummonSave.raidinfotimer then
-      self.raidInfoTimer = addonData.monitor:create(SteaSummonSave.raidinfotimer * 60, self.raidInfo, false)
-    end
+    self:scheduleRaidInfo()
   end,
 
   ---------------------------------
@@ -220,9 +238,7 @@ local gossip = {
       self:chatThis("moreclicks")
     end
 
-    if SteaSummonSave.clickersnagtimer then
-      self.clickersNagTimer = addonData.monitor:create(SteaSummonSave.clickersnagtimer * 60, self.clickerNag, false)
-    end
+    self:scheduleClickerNag()
   end,
 
   ---------------------------------
@@ -295,6 +311,13 @@ local gossip = {
     if self.netlistTimer and not self.netlistTimer:IsCancelled() then
       self.netlistTimer:Cancel()
     end
+    -- stop the periodic message chains so they don't pile up across rejoins
+    if self.raidInfoTimer and not self.raidInfoTimer:IsCancelled() then
+      self.raidInfoTimer:Cancel()
+    end
+    if self.clickersNagTimer and not self.clickersNagTimer:IsCancelled() then
+      self.clickersNagTimer:Cancel()
+    end
     addonData.summon:listClear()
     self.inRaid = false
     self.recvElections = 0
@@ -353,9 +376,15 @@ local gossip = {
         db("gossip", "raid chat this", msgtype, target)
         local msg = ""
         if msgtype == "moreclicks" then
+          if not addonData.settings:msgEnabled("clickersnag") then
+            return
+          end
           msg = SteaSummonSave.clickersnag
           db("gossip", "clicker nag")
         elseif msgtype == "raidinfo" then
+          if not addonData.settings:msgEnabled("raidinfo") then
+            return
+          end
           msg = SteaSummonSave.raidinfo
           db("gossip", "raid info")
         else

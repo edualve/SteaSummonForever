@@ -105,6 +105,10 @@ settings = {
       SteaSummonSave.afkText = L["afktext"]
     end
 
+    if SteaSummonSave.msgOn == nil then
+      SteaSummonSave.msgOn = {} -- per-message enable toggles, default on
+    end
+
     if SteaSummonSave.warlocksAssist == nil then
       SteaSummonSave.warlocksAssist = false
       SteaSummonSave.finalLeadership = false
@@ -165,6 +169,7 @@ settings = {
     SteaSummonSave.adCooldown = 5
     SteaSummonSave.lastAdTime = 0
     SteaSummonSave.afkText = L["afktext"]
+    SteaSummonSave.msgOn = {}
     SteaSummonSave.autoInviteTriggers = {"inv", "invite"}
     SteaSummonSave.autoInvite = 1
     SteaSummonSave.autoAccept = 1
@@ -177,6 +182,13 @@ settings = {
     addonData.gossip:retire() -- while we can recover on /reload, if we don't retire as leader events might be missed
     SteaSummonSave.timeStamp = GetTime()
     SteaSummonSave.waiting = addonData.summon.waiting -- can get displaced if list is unmarshalled
+  end,
+
+  -- is this message type enabled? keys: raidchat, saychat, whisperchat,
+  -- raidinfo, clickersnag, clicknag. Default is on; the table stores
+  -- false only when the user switches one off.
+  msgEnabled = function(_, key)
+    return SteaSummonSave.msgOn == nil or SteaSummonSave.msgOn[key] ~= false
   end,
 
   findSummonWord = function(_, phrase)

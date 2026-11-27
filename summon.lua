@@ -1044,15 +1044,23 @@ local summon = {
                   if hasSummonMana() then
                     db("summon.display","summoning ", player)
                     addonData.gossip:status(player, "pending")
-                    addonData.chat:raid(SteaSummonSave.raidchat, player)
-                    addonData.chat:say(SteaSummonSave.saychat, player)
-                    addonData.chat:whisper(SteaSummonSave.whisperchat, player)
+                    if addonData.settings:msgEnabled("raidchat") then
+                      addonData.chat:raid(SteaSummonSave.raidchat, player)
+                    end
+                    if addonData.settings:msgEnabled("saychat") then
+                      addonData.chat:say(SteaSummonSave.saychat, player)
+                    end
+                    if addonData.settings:msgEnabled("whisperchat") then
+                      addonData.chat:whisper(SteaSummonSave.whisperchat, player)
+                    end
                     self.summoningPlayer = player
                     addonData.gossip:destination(z, l)
                     self.hasSummoned = true
                   end
                 else
-                  addonData.chat:say(SteaSummonSave.clicknag, player)
+                  if addonData.settings:msgEnabled("clicknag") then
+                    addonData.chat:say(SteaSummonSave.clicknag, player)
+                  end
                 end
               end
             end

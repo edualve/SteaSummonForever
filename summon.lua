@@ -1159,10 +1159,13 @@ local summon = {
       end
     end
 
-    --- sound alert: the Next button just lit up (queue went active)
+    --- sound alert: the Next button just lit up (queue went active);
+    --- rate-limited so a flickering list state can never loop the sound
     if addonData.util:playerCanSummon() and next and not self.nextWasUp
-        and addonData.settings:soundEnabled("next") then
+        and addonData.settings:soundEnabled("next")
+        and (self.lastNextSound == nil or GetTime() - self.lastNextSound > 15) then
       PlaySound(8959) -- raid warning sound
+      self.lastNextSound = GetTime()
     end
     self.nextWasUp = next
 

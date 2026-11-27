@@ -70,6 +70,22 @@ local general = {
   type = "group",
   order = 0,
   args = {
+    soundNext = {
+      order = 20,
+      type = "toggle",
+      width = "full",
+      name = L["Play a sound when the Next summon button lights up"],
+      set = function(_, val) SteaSummonSave.sounds.next = val end,
+      get = function() return addonData.settings:soundEnabled("next") end,
+    },
+    soundIncoming = {
+      order = 21,
+      type = "toggle",
+      width = "full",
+      name = L["Play a sound when your summon starts casting"],
+      set = function(_, val) SteaSummonSave.sounds.incoming = val end,
+      get = function() return addonData.settings:soundEnabled("incoming") end,
+    },
     wnddesc = {
       order = 4,
       type = "description",

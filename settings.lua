@@ -129,6 +129,10 @@ settings = {
       SteaSummonSave.msgOn = {} -- per-message enable toggles, default on
     end
 
+    if SteaSummonSave.sounds == nil then
+      SteaSummonSave.sounds = {} -- sound alert toggles, default on
+    end
+
     if SteaSummonSave.warlocksAssist == nil then
       SteaSummonSave.warlocksAssist = false
       SteaSummonSave.finalLeadership = false
@@ -190,6 +194,7 @@ settings = {
     SteaSummonSave.lastAdTime = 0
     SteaSummonSave.afkText = L["afktext"]
     SteaSummonSave.msgOn = {}
+    SteaSummonSave.sounds = {}
     SteaSummonSave.autoInviteTriggers = {"inv", "invite"}
     SteaSummonSave.autoInvite = 1
     SteaSummonSave.autoAccept = 1
@@ -202,6 +207,12 @@ settings = {
     addonData.gossip:retire() -- while we can recover on /reload, if we don't retire as leader events might be missed
     SteaSummonSave.timeStamp = GetTime()
     SteaSummonSave.waiting = addonData.summon.waiting -- can get displaced if list is unmarshalled
+  end,
+
+  -- is this sound alert enabled? keys: next, incoming. Default on; the
+  -- table stores false only when the user switches one off.
+  soundEnabled = function(_, key)
+    return SteaSummonSave.sounds == nil or SteaSummonSave.sounds[key] ~= false
   end,
 
   -- is this message type enabled? keys: raidchat, saychat, whisperchat,

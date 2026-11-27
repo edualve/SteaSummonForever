@@ -264,3 +264,5 @@ L["Post the portal click request in say"] = true
 L["Post the raid summon instructions periodically"] = true
 L["Post clicker requests periodically"] = true
 L["Post the portal click nag"] = true
+L["Play a sound when the Next summon button lights up"] = true
+L["Play a sound when your summon starts casting"] = true

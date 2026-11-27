@@ -279,6 +279,11 @@ local summon = {
     if val then
       self:listDirty(true)
       db("summon.waitlist.record","setting record status value:", val)
+      -- sound alert: your own summon just started casting
+      if val == "pending" and rec[3] ~= "pending" and rec[1] == addonData.summon.me
+          and addonData.settings:soundEnabled("incoming") then
+        PlaySound(8960) -- ready check sound
+      end
       rec[3] = val
     end
     return rec[3]
@@ -1153,6 +1158,13 @@ local summon = {
         end
       end
     end
+
+    --- sound alert: the Next button just lit up (queue went active)
+    if addonData.util:playerCanSummon() and next and not self.nextWasUp
+        and addonData.settings:soundEnabled("next") then
+      PlaySound(8959) -- raid warning sound
+    end
+    self.nextWasUp = next
 
     --- summon me button
     if addonData.util:playerCanSummon() then

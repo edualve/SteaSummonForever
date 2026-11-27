@@ -45,6 +45,26 @@ settings = {
       SteaSummonSave.debug = nil
     end
 
+    -- scrub the original author's characters that old versions shipped as
+    -- defaults for priorities and raid management; only lists still
+    -- exactly matching those defaults are cleared
+    local function scrubDefault(list, ...)
+      local defaults = {...}
+      if list == nil or #list ~= #defaults then
+        return list
+      end
+      for i = 1, #defaults do
+        if list[i] ~= defaults[i] then
+          return list
+        end
+      end
+      return {}
+    end
+    SteaSummonSave.prioplayers = scrubDefault(SteaSummonSave.prioplayers, "Stea")
+    SteaSummonSave.assistPlayers = scrubDefault(SteaSummonSave.assistPlayers, "Stea", "Stec")
+    SteaSummonSave.raidLeaders = scrubDefault(SteaSummonSave.raidLeaders, "Stea", "Stec")
+    SteaSummonSave.masterLoot = scrubDefault(SteaSummonSave.masterLoot, "Stea", "Ninja")
+
     if SteaSummonSave.shitlist == nil then
       SteaSummonSave.shitlist = {}
     end
@@ -132,7 +152,7 @@ settings = {
       SteaSummonSave.show = 3
     end
     SteaSummonSave.updates = true
-    SteaSummonSave.prioplayers = {[1]="Stea"}
+    SteaSummonSave.prioplayers = {}
     SteaSummonSave.shitlist = {}
     SteaSummonSave.warlocks = true
     SteaSummonSave.raidchat = L["Summoning %p"]
@@ -162,9 +182,9 @@ settings = {
     SteaSummonSave.altGetOnlineWhisper = L["You are near the top of the summon queue. Get online now."]
     SteaSummonSave.warlocksAssist = true
     SteaSummonSave.finalLeadership = true
-    SteaSummonSave.assistPlayers = {"Stea", "Stec"}
-    SteaSummonSave.raidLeaders = {"Stea", "Stec"}
-    SteaSummonSave.masterLoot = {"Stea", "Ninja"}
+    SteaSummonSave.assistPlayers = {}
+    SteaSummonSave.raidLeaders = {}
+    SteaSummonSave.masterLoot = {}
     SteaSummonSave.adText = L["adtext"]
     SteaSummonSave.adCooldown = 5
     SteaSummonSave.lastAdTime = 0
